@@ -1,2 +1,18 @@
-# Personal-AI
-My teachable AI
+# Personal AI — v0.2
+Owner-controlled adaptive assistant for Chromebook and Android. Browser UI with a Node.js 22+ server; no dependencies. This is an early single-user prototype, not a production security-reviewed agent.
+
+## Start without installing Linux
+1. Extract the ZIP and upload the files (not the ZIP itself) to the repository root. If you already have v0.1, replace the matching source files. Include `.gitignore`. Do not upload secrets or the `data` directory.
+2. In GitHub, select Code > Codespaces > Create codespace on main, if available. Codespaces may incur charges; review usage limits first.
+3. Configure Codespaces secrets `APP_PASSWORD` (a unique random password of at least 16 characters), `OPENAI_API_KEY`, and `OPENAI_MODEL` (a model available in your API project). Restart the codespace after setting them. Never commit these values. API usage is billed separately from ChatGPT.
+4. Run `npm test`, then `npm start` in the browser terminal. Open the forwarded port 3000 from Ports. Keep port visibility private and use HTTPS for remote access. Sign in as `owner` with your app password.
+5. On Chromebook and Android, open the same private forwarded URL while authenticated. Codespaces is a development environment; for continuous access, use a trusted Node host with HTTPS, private access controls, and a persistent writable volume. Set `PAI_STATE_FILE` to a path on that volume.
+
+## Learning and permissions
+The initial policy for provider access, learning, and memory context is Ask. Use administrator controls to select Deny / Ask / Allow and save. Ask for learning queues a suggestion; it is not applied until you approve. Allow stores model-generated memory automatically, which can be inaccurate or unexpectedly sensitive. Review and correct suggestions. Learning is retrieval of saved preferences and corrections, not model weight training. The model has no tools or route to change permissions. You can manually add, edit, delete or erase memories. Emergency stop rejects new AI requests and attempts to cancel an active request, but cannot recall data already sent upstream. Permissions and approved memories persist across server restarts and are shared by your devices on the same instance. Chat history remains browser-local; erase it using New chat. The old browser-local memory from v0.1 is not automatically migrated.
+
+## Privacy and limits
+State is stored in plaintext JSON (`data/state.json` by default, excluded from git). Restrict host and filesystem access; use an encrypted disk/volume if available. Do not enter secrets, sensitive records or private information into memory. The app uses Basic auth, requires HTTPS and hosting-level access controls, and is not hardened against all attacks. Audit entries are a rolling 500-event log, not tamper-proof. Approved memory is included in requests only when its context permission allows; chat content is sent when provider access permits. Requests use `store:false` but provider retention policies may still apply. State is single-process only; do not share one state file across replicas. No external tools, account integrations, web browsing, document upload, purchases, publishing, code execution or self-modification are enabled. These future capabilities require explicit server-side permissions and scoped approvals before being implemented.
+
+## Tests
+`npm test` exercises authentication, consent gates, memory approval and edits, deny policies, emergency stop, auto-learning, persistence, and password validation using a mock provider. Live AI and device testing still require deployment and credentials. No API charges incurred by tests.

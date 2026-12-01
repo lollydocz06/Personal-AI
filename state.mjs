@@ -1,0 +1,6 @@
+import {readFileSync,writeFileSync,renameSync,mkdirSync} from 'node:fs';
+import {dirname} from 'node:path';
+import {randomUUID} from 'node:crypto';
+export const defaults=()=>({permissions:{provider:'ask',learning:'ask',memoryContext:'ask'},stopped:false,memories:[],proposals:[],audit:[]});
+export function openState(file){let s=defaults();if(file){try{s=JSON.parse(readFileSync(file,'utf8'));}catch(e){if(e.code!=='ENOENT')throw e;}}if(!s.permissions||!Array.isArray(s.memories)||!Array.isArray(s.proposals)||!Array.isArray(s.audit))throw Error('Invalid state file');return {get:()=>structuredClone(s),change(fn,event){const next=structuredClone(s);fn(next);next.audit.push({at:new Date().toISOString(),event});next.audit=next.audit.slice(-500);if(file){mkdirSync(dirname(file),{recursive:true,mode:0o700});writeFileSync(file+'.tmp',JSON.stringify(next,null,2),{mode:0o600});renameSync(file+'.tmp',file);}s=next;return structuredClone(s);}};}
+export function addMemory(s,text,pending=false){const value=text.trim().slice(0,1000);if(!value)return;const list=pending?s.proposals:s.memories;if([...s.memories,...s.proposals].some(m=>m.text===value)||list.length>=100)return;list.push({id:randomUUID(),text:value,at:new Date().toISOString()});}
